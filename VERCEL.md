@@ -1,5 +1,7 @@
 # Share DBX with a Vercel link
 
+Live website: **https://dbx-seven.vercel.app/**. Send this production URL on WhatsApp.
+
 Vercel hosts the browser version. The same C++ SQL engine and seven structures are compiled with Emscripten to WebAssembly. Each visitor runs their own engine in a Web Worker and saves records, history and benchmarks in IndexedDB on their own device. No backend or password is required. Your existing local `data/` is never uploaded.
 
 New visitors start with 24 sample Students records. Changes survive refreshes in the same browser on the same website origin. They do not sync between people, devices, browsers or different deployment URLs. Clearing site storage, private browsing and browser storage eviction can remove the data. Export tables when you want to keep a copy. Only one DBX tab can own a browser workspace at a time; close it before opening another.

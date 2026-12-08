@@ -4,7 +4,7 @@
 
 The user chose option 1: a public Vercel website they can send on WhatsApp, with each visitor’s data saved separately in their browser. The real C++ engine is compiled to WebAssembly (official Emscripten 7.0.3) and runs in a worker. IndexedDB commits rows, history and results together; Web Locks prevent conflicting tabs. New visitors get sample Students data. No existing local records are uploaded. Browser benchmarks run in a second, cancellable worker for 1K/10K/50K records; snapshots are limited to 10 MB. See VERCEL.md.
 
-Validation: 27 automated tests passed, including native/server checks and actual WebAssembly SQL, seven structures, error handling, restore and benchmarks. The production browser build passed. Browser UI checks verified a saved UPDATE after reload, all three benchmark sizes, and safe rejection of a second tab. Vercel deployment is the next step. The Railway account trial had expired; no paid plan was purchased.
+Validation: 27 automated tests passed, including native/server checks and actual WebAssembly SQL, seven structures, error handling, restore and benchmarks. The production browser build passed. Browser UI checks verified a saved UPDATE after reload, all three benchmark sizes, and safe rejection of a second tab. Deployed successfully to Vercel production: https://dbx-seven.vercel.app/ (project dbx, Tanmay Sharma G’s projects, Hobby). The live C++ WebAssembly query returned the correct Students row; all three browser benchmarks completed and persisted after reload. A separate unauthenticated HTTP check returned 200. No laptop server is required. The Railway account trial had expired; no paid plan was purchased.
 
 
 ## Latest update: Railway preparation
