@@ -1,0 +1,272 @@
+[
+  {
+    "benchmarkVersion": 2,
+    "buildMs": 0.5081,
+    "checksum": 160770,
+    "exact": {
+      "hash": {
+        "medianMs": 0.000005,
+        "operationsPerSample": 20,
+        "p95Ms": 0.000014999999999999999,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.00013,
+        "operationsPerSample": 20,
+        "p95Ms": 0.00014,
+        "samples": 7
+      }
+    },
+    "id": 1,
+    "method": "Isolated synthetic in-memory data; both linear/indexed paths collect matches; 5 warm-ups, 7 samples × 20 queries; median and p95; index build excluded.",
+    "ok": true,
+    "prefix": {
+      "linear": {
+        "medianMs": 0.002235,
+        "operationsPerSample": 20,
+        "p95Ms": 0.002945,
+        "samples": 7
+      },
+      "trie": {
+        "medianMs": 0.001255,
+        "operationsPerSample": 20,
+        "p95Ms": 0.0023150000000000002,
+        "samples": 7
+      }
+    },
+    "range": {
+      "bplus": {
+        "medianMs": 0.000285,
+        "operationsPerSample": 20,
+        "p95Ms": 0.00032,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.00053,
+        "operationsPerSample": 20,
+        "p95Ms": 0.000535,
+        "samples": 7
+      }
+    },
+    "records": 1000,
+    "timestamp": "2026-12-08T16:50:32.771Z",
+    "platform": "win32 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX"
+  },
+  {
+    "benchmarkVersion": 2,
+    "buildMs": 5.8046,
+    "checksum": 1617306,
+    "exact": {
+      "hash": {
+        "medianMs": 0.000055,
+        "operationsPerSample": 20,
+        "p95Ms": 0.000065,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.001245,
+        "operationsPerSample": 20,
+        "p95Ms": 0.0014449999999999999,
+        "samples": 7
+      }
+    },
+    "id": 2,
+    "method": "Isolated synthetic in-memory data; both linear/indexed paths collect matches; 5 warm-ups, 7 samples × 20 queries; median and p95; index build excluded.",
+    "ok": true,
+    "prefix": {
+      "linear": {
+        "medianMs": 0.016665,
+        "operationsPerSample": 20,
+        "p95Ms": 0.01829,
+        "samples": 7
+      },
+      "trie": {
+        "medianMs": 0.006425,
+        "operationsPerSample": 20,
+        "p95Ms": 0.009285,
+        "samples": 7
+      }
+    },
+    "range": {
+      "bplus": {
+        "medianMs": 0.00177,
+        "operationsPerSample": 20,
+        "p95Ms": 0.002945,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.00424,
+        "operationsPerSample": 20,
+        "p95Ms": 0.0043950000000000005,
+        "samples": 7
+      }
+    },
+    "records": 10000,
+    "timestamp": "2026-12-08T16:50:32.787Z",
+    "platform": "win32 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX"
+  },
+  {
+    "benchmarkVersion": 2,
+    "buildMs": 26.5643,
+    "checksum": 8072730,
+    "exact": {
+      "hash": {
+        "medianMs": 0.00008499999999999999,
+        "operationsPerSample": 20,
+        "p95Ms": 0.00011,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.00612,
+        "operationsPerSample": 20,
+        "p95Ms": 0.0063100000000000005,
+        "samples": 7
+      }
+    },
+    "id": 3,
+    "method": "Isolated synthetic in-memory data; both linear/indexed paths collect matches; 5 warm-ups, 7 samples × 20 queries; median and p95; index build excluded.",
+    "ok": true,
+    "prefix": {
+      "linear": {
+        "medianMs": 0.089335,
+        "operationsPerSample": 20,
+        "p95Ms": 0.10202,
+        "samples": 7
+      },
+      "trie": {
+        "medianMs": 0.080095,
+        "operationsPerSample": 20,
+        "p95Ms": 0.118045,
+        "samples": 7
+      }
+    },
+    "range": {
+      "bplus": {
+        "medianMs": 0.00794,
+        "operationsPerSample": 20,
+        "p95Ms": 0.01008,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.01977,
+        "operationsPerSample": 20,
+        "p95Ms": 0.02183,
+        "samples": 7
+      }
+    },
+    "records": 50000,
+    "timestamp": "2026-12-08T16:50:32.857Z",
+    "platform": "win32 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX"
+  },
+  {
+    "benchmarkVersion": 2,
+    "buildMs": 53.8777,
+    "checksum": 16241730,
+    "exact": {
+      "hash": {
+        "medianMs": 0.00007500000000000001,
+        "operationsPerSample": 20,
+        "p95Ms": 0.00008499999999999999,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.012625,
+        "operationsPerSample": 20,
+        "p95Ms": 0.013669999999999998,
+        "samples": 7
+      }
+    },
+    "id": 4,
+    "method": "Isolated synthetic in-memory data; both linear/indexed paths collect matches; 5 warm-ups, 7 samples × 20 queries; median and p95; index build excluded.",
+    "ok": true,
+    "prefix": {
+      "linear": {
+        "medianMs": 0.24668,
+        "operationsPerSample": 20,
+        "p95Ms": 0.263065,
+        "samples": 7
+      },
+      "trie": {
+        "medianMs": 0.275625,
+        "operationsPerSample": 20,
+        "p95Ms": 0.47078,
+        "samples": 7
+      }
+    },
+    "range": {
+      "bplus": {
+        "medianMs": 0.01958,
+        "operationsPerSample": 20,
+        "p95Ms": 0.02093,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.045375,
+        "operationsPerSample": 20,
+        "p95Ms": 0.059695,
+        "samples": 7
+      }
+    },
+    "records": 100000,
+    "timestamp": "2026-12-08T16:50:33.022Z",
+    "platform": "win32 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX"
+  },
+  {
+    "benchmarkVersion": 2,
+    "buildMs": 282.256,
+    "checksum": 78989984,
+    "exact": {
+      "hash": {
+        "medianMs": 0.00010499999999999999,
+        "operationsPerSample": 20,
+        "p95Ms": 0.000125,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.062285,
+        "operationsPerSample": 20,
+        "p95Ms": 0.10176,
+        "samples": 7
+      }
+    },
+    "id": 5,
+    "method": "Isolated synthetic in-memory data; both linear/indexed paths collect matches; 5 warm-ups, 7 samples × 20 queries; median and p95; index build excluded.",
+    "ok": true,
+    "prefix": {
+      "linear": {
+        "medianMs": 1.23279,
+        "operationsPerSample": 20,
+        "p95Ms": 1.29352,
+        "samples": 7
+      },
+      "trie": {
+        "medianMs": 4.728145,
+        "operationsPerSample": 20,
+        "p95Ms": 5.23077,
+        "samples": 7
+      }
+    },
+    "range": {
+      "bplus": {
+        "medianMs": 0.067065,
+        "operationsPerSample": 20,
+        "p95Ms": 0.08610999999999999,
+        "samples": 7
+      },
+      "linear": {
+        "medianMs": 0.19785999999999998,
+        "operationsPerSample": 20,
+        "p95Ms": 0.24889999999999998,
+        "samples": 7
+      }
+    },
+    "records": 500000,
+    "timestamp": "2026-12-08T16:50:34.311Z",
+    "platform": "win32 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX"
+  }
+]

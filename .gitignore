@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+data/
+.tools/
+*.log
+.env
+.env.*
+!.env.example
+.vercel/
+test-results/
+*.tsbuildinfo

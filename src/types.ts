@@ -1,0 +1,12 @@
+export type Value = string | number | null;
+export type Column = { name: string; type: 'INT' | 'REAL' | 'TEXT'; primary?: boolean; notNull?: boolean };
+export type Table = { name: string; columns: Column[]; recordCount: number; primaryKey: string; indexCount: number };
+export type QueryResult = { ok: boolean; error?: string; message?: string; columns?: Column[]; rows?: Value[][]; rowCount?: number; totalMatching?: number; truncated?: boolean; affectedRows?: number; accessPath: string; indexPath?: string; executionMs: number; roundTripMs?: number; rowsExamined?: number; cacheStatus: string; type: string; historyWarning?: string };
+export type HistoryEntry = { id: string; sql: string; strategy: string; timestamp: string; ok: boolean; type: string; executionMs: number; roundTripMs: number; accessPath: string; cacheStatus: string; rows: number; error?: string };
+export type Cache = { entries: { query: string; rows: number }[]; capacity: number; hits: number; misses: number; evictions: number; kind: string };
+export type OverviewData = { records: number; tableCount: number; queries: number; failed: number; averageMs: number; cache: Cache; storageBytes: number; files: { name: string; bytes: number; kind: string }[]; rowsExamined: number; snapshotReads: number; snapshotWrites: number; memoryBytes: number | null; pageReads: null; revision: number; engine: string; version: string; storageMode: string; historyCount: number; historyAverageMs: number; historySuccess: number; history: HistoryEntry[]; growth: { timestamp: string; records: number }[]; uptimeSeconds: number };
+export type BrowseResult = { ok: boolean; error?: string; columns: Column[]; rows: Value[][]; total: number; page: number; pageSize: number; table: string; primaryKey: string };
+export type BenchmarkMeasurement = { medianMs: number; p95Ms: number; samples: number; operationsPerSample: number };
+export type BenchmarkResult = { records: number; buildMs: number; timestamp: string; platform: string; cpu: string; method: string; exact: { linear: BenchmarkMeasurement; hash: BenchmarkMeasurement }; range: { linear: BenchmarkMeasurement; bplus: BenchmarkMeasurement }; prefix: { linear: BenchmarkMeasurement; trie: BenchmarkMeasurement } };
+export type BenchmarkJob = { status: 'idle' | 'running' | 'complete' | 'error' | 'cancelled'; completed: number; total: number; current: number | null; error: string | null };
+export type Page = 'Overview' | 'SQL Editor' | 'Tables' | 'Data Structures' | 'Query History' | 'Performance' | 'Storage' | 'Settings';
