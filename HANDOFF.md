@@ -1,5 +1,13 @@
 # DBX handoff
 
+## Latest update: Railway preparation
+
+The user subsequently requested the first deployment-preparation step. Added a multi-stage Linux Dockerfile, volume-aware entrypoint, hosted network configuration, password protection, safe healthcheck, domain/origin validation and deployment-aware UI labels. Localhost defaults remain intact. See RAILWAY.md for the current deployment procedure. No cloud service has been created or deployed by this change. The earlier localhost-only milestone below describes the original delivery.
+
+Railway preparation validation: `npm.cmd test` passes 25 tests (21 Node engine/API/security tests, including parent tests, plus 4 UI regression tests). `npm.cmd run build:web` passes. `npm.cmd run test:container` built the Linux image and verified protected HTML/assets/APIs, actual C++ query results, mapped loopback origins, a dynamic internal PORT of 8099, a non-root Node process (UID 1000), and recovery of records/history in a replacement container using the same volume. Missing-password and invalid-volume-path startup were safely rejected. Docker tests used only isolated disposable data and removed their containers/volume afterward. GNU C++ compilation succeeds without the previously observed indentation warnings.
+
+Next action: in GitHub Desktop commit the reviewed changes (for example `Prepare DBX for Railway`) and click Push origin. Then follow RAILWAY.md: add the password variable, attach a /data volume, set /api/health, generate a domain and redeploy. No real credential was written into source, and the existing local database was not uploaded.
+
 ## Final scope and status
 
 Completed December 8, 2026 for the December 9 university demonstration. Final target is **localhost only**. The user briefly considered Vercel, then explicitly reverted to localhost. No hosting account or cloud service is required.

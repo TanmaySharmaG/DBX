@@ -5,10 +5,12 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { EngineClient } from './engine.mjs';
+import { authorize, checkRequestOrigin, deploymentInfo, readDeploymentConfig } from './security.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.resolve(process.env.DBX_DATA_DIR || path.join(root, 'data'));
-const port = Number(process.env.PORT || 3001);
+const deployment = readDeploymentConfig();
+const port = deployment.port;
 await mkdir(dataDir, { recursive: true });
 const engine = new EngineClient(root, dataDir);
 const historyFile = path.join(dataDir, 'history.json');
@@ -36,13 +38,6 @@ async function body(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw Object.assign(new Error('Invalid JSON request.'), { status: 400 }); }
 }
 function bad(message) { throw Object.assign(new Error(message), { status: 400 }); }
-function checkOrigin(req) {
-  const host = req.headers.host || '';
-  if (!/^((127\.0\.0\.1|localhost)(:\d+)?)$/.test(host)) throw Object.assign(new Error('Localhost access only.'), { status: 403 });
-  const origin = req.headers.origin;
-  if (origin) { let url; try { url = new URL(origin); } catch { bad('Invalid origin.'); } if (!['http:', 'https:'].includes(url.protocol) || !['127.0.0.1', 'localhost'].includes(url.hostname) || ![String(port), '5173'].includes(url.port)) throw Object.assign(new Error('Origin is not allowed.'), { status: 403 }); }
-  if (req.headers['sec-fetch-site'] === 'cross-site') throw Object.assign(new Error('Cross-site requests are not allowed.'), { status: 403 });
-}
 async function query(sql, strategy = 'auto') {
   if (typeof sql !== 'string' || !sql.trim() || sql.length > 65536) bad('Enter one SQL statement, up to 64 KiB.');
   if (!['auto', 'linear', 'skip'].includes(strategy)) bad('Unknown execution strategy.');
@@ -76,13 +71,19 @@ async function runBenchmarks(sizes) {
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
-    checkOrigin(req);
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
+    // Railway probes this path before public-domain setup and without credentials.
+    // Expose only readiness, never records, queries, paths or configuration.
+    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, engine.alive ? 200 : 503, { ok: engine.alive });
+    const request = checkRequestOrigin(req, deployment);
+    if (deployment.hosted && !request.local && req.headers['x-forwarded-proto'] !== 'https' && !req.socket.encrypted) {
+      res.writeHead(308, { Location: deployment.publicUrl + url.pathname + url.search, 'Cache-Control': 'no-store' }); res.end(); return;
+    }
+    if (!authorize(req, res, deployment)) return;
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: engine.alive, engine: 'DBX C++17', version: '1.0.0' });
       if (req.method === 'GET' && url.pathname === '/api/overview') {
         const stats = await engine.request({ action: 'stats' });
-        return json(res, 200, { ...stats, historyCount: history.length, historyAverageMs: history.length ? history.reduce((sum, h) => sum + h.executionMs, 0) / history.length : 0, historySuccess: history.filter(h => h.ok).length, history: history.slice(0, 60), growth, uptimeSeconds: process.uptime() });
+        return json(res, 200, { ...stats, deployment: deploymentInfo(deployment, req.headers.host), historyCount: history.length, historyAverageMs: history.length ? history.reduce((sum, h) => sum + h.executionMs, 0) / history.length : 0, historySuccess: history.filter(h => h.ok).length, history: history.slice(0, 60), growth, uptimeSeconds: process.uptime() });
       }
       if (req.method === 'GET' && url.pathname === '/api/tables') return json(res, 200, await engine.request({ action: 'tables' }));
       if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { history });
@@ -122,11 +123,11 @@ const server = http.createServer(async (req, res) => {
     let file = path.resolve(dist, '.' + relative);
     if (!file.startsWith(dist + path.sep) && file !== dist) return json(res, 403, { error: 'Invalid path.' });
     try { if (!(await stat(file)).isFile()) file = path.join(dist, 'index.html'); } catch { file = path.join(dist, 'index.html'); }
-    try { const content = await readFile(file); res.writeHead(200, { 'Content-Type': `${mime[path.extname(file)] || 'application/octet-stream'}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': file.endsWith('index.html') ? 'no-cache' : 'public, max-age=3600', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'" }); res.end(req.method === 'HEAD' ? undefined : content); }
+    try { const content = await readFile(file); res.writeHead(200, { 'Content-Type': `${mime[path.extname(file)] || 'application/octet-stream'}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': file.endsWith('index.html') ? 'no-store' : deployment.authDigest ? 'private, max-age=3600' : 'public, max-age=3600', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'" }); res.end(req.method === 'HEAD' ? undefined : content); }
     catch { json(res, 404, { error: 'Frontend not built. Run npm run build, or use npm run dev.' }); }
   } catch (e) { console.error(e.message); if (!res.headersSent) json(res, e.status || 500, { error: e.message }); else res.end(); }
 });
-server.listen(port, '127.0.0.1', () => console.log(`DBX API & production app: http://127.0.0.1:${port}`));
+server.listen(port, deployment.host, () => console.log(`DBX API & production app: ${deployment.publicUrl || `http://127.0.0.1:${port}`} (${deployment.hosted ? 'hosted, password protected' : 'local'})`));
 server.on('error', error => { console.error(error.message); engine.close(); process.exitCode = 1; });
 function shutdown() { engine.close(); benchmarkClient?.child.kill(); server.close(() => process.exit()); setTimeout(() => process.exit(), 1500).unref(); }
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);

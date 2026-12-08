@@ -1,0 +1,16 @@
+.git
+.tools
+node_modules
+build
+dist
+data
+reports
+test-results
+.env
+.env.*
+*.log
+*.tsbuildinfo
+tests
+HANDOFF.md
+README.md
+Start-DBX.cmd

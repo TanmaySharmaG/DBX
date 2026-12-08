@@ -1,6 +1,6 @@
 # DBX — Mini Database Management System
 
-A local database workbench backed by a real C++17 engine. React displays engine results; it does not simulate SQL execution. The final target is **localhost**, as requested.
+A database workbench backed by a real C++17 engine. React displays engine results; it does not simulate SQL execution. It runs on **localhost by default** and is also prepared for **Railway hosting**. Follow [RAILWAY.md](RAILWAY.md) to deploy the complete application from GitHub.
 
 ## Run the finished application
 
@@ -123,7 +123,7 @@ flowchart LR
 - Index timing complexity describes index operations. Full SQL execution also filters/materializes results and may sort returned row references.
 - Indexes and cache are in memory and reset/rebuild at startup. Cache metrics and engine metrics cover the current engine session. The latest 10,000 query-history entries persist across restarts. Growth charts show observations from the current server session.
 - Benchmark medians average 20 operations in each of 7 measured samples after 5 warm-ups. Both linear and indexed range/prefix paths collect matching row references. Reported p95 is the highest sample average (nearest-rank p95 for 7 samples). Index build time is reported separately and excluded from query times. These are warm, in-memory structure measurements, not end-to-end SQL or disk benchmarks.
-- Localhost binding, host/origin checks, JSON-only mutation requests, request-size bounds and structured subprocess input keep the local service narrow. It is not an authenticated, internet-facing database service.
+- Localhost remains the default binding. Hosted mode requires a password, an allowed public HTTPS origin and persistent server storage. Host/origin checks, JSON-only mutation requests, request-size bounds and structured subprocess input also apply. See RAILWAY.md for the shared-workspace authentication model and deployment limits.
 
 ## Data and backups
 

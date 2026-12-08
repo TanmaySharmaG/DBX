@@ -139,8 +139,10 @@ class Engine {
       int cmp=compare(v,c.first);
       if(c.op=="="&&cmp!=0)return false;
       if((c.op=="!="||c.op=="<>")&&cmp==0)return false;
-      if(c.op=="<"&&cmp>=0)return false;if(c.op==">"&&cmp<=0)return false;
-      if(c.op=="<="&&cmp>0)return false;if(c.op==">="&&cmp<0)return false;
+      if(c.op=="<"&&cmp>=0)return false;
+      if(c.op==">"&&cmp<=0)return false;
+      if(c.op=="<="&&cmp>0)return false;
+      if(c.op==">="&&cmp<0)return false;
       if(c.op=="BETWEEN"&&(cmp<0||c.second.is_null()||compare(v,c.second)>0))return false;
       if(c.op=="PREFIX"&&v.get_ref<const std::string&>().rfind(c.first.get_ref<const std::string&>(),0)!=0)return false;
     }return true;
@@ -250,7 +252,10 @@ public:
         }
         if(primaryCount!=1)throw std::runtime_error("Snapshot table requires exactly one primary key.");
         t.rows=item.at("rows").get<std::vector<std::vector<json>>>();if(t.rows.size()>500000)throw std::runtime_error("Too many rows in snapshot.");
-        for(auto& row:t.rows)t.validate(row);t.rebuild();if(t.hash.size()!=t.rows.size())throw std::runtime_error("Duplicate primary keys in snapshot.");tables.emplace(lower(t.name),std::move(t));
+        for(auto& row:t.rows)t.validate(row);
+        t.rebuild();
+        if(t.hash.size()!=t.rows.size())throw std::runtime_error("Duplicate primary keys in snapshot.");
+        tables.emplace(lower(t.name),std::move(t));
       }
     }
   }
