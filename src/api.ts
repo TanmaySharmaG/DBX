@@ -1,4 +1,7 @@
+import { browserApi } from './browser/client';
+export const browserMode = typeof __DBX_BROWSER__ !== 'undefined' && __DBX_BROWSER__;
 export async function api<T>(path: string, input?: unknown, signal?: AbortSignal): Promise<T> {
+  if (browserMode) return browserApi<T>(path, input, signal);
   const response = await fetch(`/api/${path}`, { method: input === undefined ? 'GET' : 'POST', headers: input === undefined ? undefined : { 'Content-Type': 'application/json' }, body: input === undefined ? undefined : JSON.stringify(input), signal });
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('The DBX API did not respond with JSON. Check that the local backend is running.');
   const data = await response.json();

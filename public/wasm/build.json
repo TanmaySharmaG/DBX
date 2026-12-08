@@ -1,0 +1,11 @@
+{
+  "compiler": "Emscripten 7.0.3",
+  "sourceSha256": "1a9584f8922a10b3acde8795b85da5fdf293a967ea939f976e924a5f6525adbe",
+  "sources": [
+    "engine/browser.cpp",
+    "engine/main.cpp",
+    "engine/structures.hpp",
+    "engine/vendor/json.hpp",
+    "scripts/build-browser-engine.mjs"
+  ]
+}

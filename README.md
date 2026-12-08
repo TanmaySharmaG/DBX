@@ -1,3 +1,7 @@
+# Share the browser version
+
+For a website link you can send on WhatsApp, deploy the browser version to Vercel. It runs the real C++ engine as WebAssembly and saves each visitor's data separately in their browser. See [VERCEL.md](VERCEL.md). The native/server setup below remains available.
+
 # DBX — Mini Database Management System
 
 A database workbench backed by a real C++17 engine. React displays engine results; it does not simulate SQL execution. It runs on **localhost by default** and is also prepared for **Railway hosting**. Follow [RAILWAY.md](RAILWAY.md) to deploy the complete application from GitHub.

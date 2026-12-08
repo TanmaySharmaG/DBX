@@ -1,5 +1,5 @@
 export type Value = string | number | null;
-export type DeploymentInfo = { mode: 'local' | 'hosted'; publicUrl: string; passwordProtected: boolean; storagePath: string };
+export type DeploymentInfo = { mode: 'local' | 'hosted' | 'browser'; publicUrl: string; passwordProtected: boolean; storagePath: string };
 export type Column = { name: string; type: 'INT' | 'REAL' | 'TEXT'; primary?: boolean; notNull?: boolean };
 export type Table = { name: string; columns: Column[]; recordCount: number; primaryKey: string; indexCount: number };
 export type QueryResult = { ok: boolean; error?: string; message?: string; columns?: Column[]; rows?: Value[][]; rowCount?: number; totalMatching?: number; truncated?: boolean; affectedRows?: number; accessPath: string; indexPath?: string; executionMs: number; roundTripMs?: number; rowsExamined?: number; cacheStatus: string; type: string; historyWarning?: string };
