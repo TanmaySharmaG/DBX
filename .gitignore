@@ -10,3 +10,8 @@ data/
 .vercel/
 test-results/
 *.tsbuildinfo
+/c-only/build-c.exe
+/c-only/build-c
+/reports/DBX-C17-Submission.zip
+/reports/DBX-C17-Submission/
+/reports/c-only-analysis/

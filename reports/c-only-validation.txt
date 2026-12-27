@@ -1,0 +1,247 @@
+TEST SQL, B+ splits, skip list, trie, heap and atomic errors ... PASS
+TEST JOIN correctness, predicate pushdown and cost-based choice ... PASS
+TEST MVCC snapshots, conflicts, statement rollback and vacuum ... PASS
+TEST Result LRU invalidation and eviction ... PASS
+TEST Page buffer, CRC, file lock and WAL replay ... PASS
+TEST Real child-process crashes at WAL durability boundaries ... PASS
+TEST Schema, types, NULLs and resource limits ... PASS
+
+791 assertions | 0 failures
+ISOLATED DEMO | your own database is untouched
+
+PLAN COMPARISON | identical returned row multisets: YES
+Use ORDER BY when comparing LIMIT/OFFSET across plans.
+
+NESTED PLAN
+s.Name                 | d.DepartmentName       | s.Marks               
+-----------------------+------------------------+-----------------------
+Rohan Gupta            | Electronics            | 83                    
+Priya Nair             | Computer Science       | 90                    
+Aditya Rao             | Mathematics            | 97                    
+Aditi Joshi            | Computer Science       | 81                    
+Karan Desai            | Mathematics            | 88                    
+Ishita Das             | Physics                | 95                    
+Neha Reddy             | Physics                | 86                    
+Dev Malhotra           | Electronics            | 93                    
+Sana Khan              | Electronics            | 84                    
+Aarav Jain             | Computer Science       | 91                    
+Diya Menon             | Mathematics            | 98                    
+11 returned / 11 matched
+0.941 ms | Nested-loop JOIN
+EXECUTION PLAN
+  Project / stable merge sort -> 11 matched rows; 11 returned
+  Nested-loop JOIN; single-table predicates pushed below JOIN
+  Left: B+ Tree range index | snapshot rows 24 | estimated after filter 11.7 | actual 11
+  Right filter shown below.
+  Actual candidates examined: 15 | key comparisons: 44 | hash probes: 0
+  Estimated candidate/join work: 46.7 units | estimated output 11.7 rows
+  MVCC materialization precedes access paths. Index preparation: 0.070 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+  Right: Linear scan | snapshot rows 4 | estimated after filter 4.0 | actual 4
+  Alternative estimates: nested 46.7; hash 26.1. Hash builds the smaller filtered side.
+
+HASH PLAN
+s.Name                 | d.DepartmentName       | s.Marks               
+-----------------------+------------------------+-----------------------
+Rohan Gupta            | Electronics            | 83                    
+Priya Nair             | Computer Science       | 90                    
+Aditya Rao             | Mathematics            | 97                    
+Aditi Joshi            | Computer Science       | 81                    
+Karan Desai            | Mathematics            | 88                    
+Ishita Das             | Physics                | 95                    
+Neha Reddy             | Physics                | 86                    
+Dev Malhotra           | Electronics            | 93                    
+Sana Khan              | Electronics            | 84                    
+Aarav Jain             | Computer Science       | 91                    
+Diya Menon             | Mathematics            | 98                    
+11 returned / 11 matched
+0.183 ms | Hash JOIN
+EXECUTION PLAN
+  Project / stable merge sort -> 11 matched rows; 11 returned
+  Hash JOIN; single-table predicates pushed below JOIN
+  Left: B+ Tree range index | snapshot rows 24 | estimated after filter 11.7 | actual 11
+  Right filter shown below.
+  Actual candidates examined: 15 | key comparisons: 11 | hash probes: 11
+  Estimated candidate/join work: 26.1 units | estimated output 11.7 rows
+  MVCC materialization precedes access paths. Index preparation: 0.082 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+  Right: Linear scan | snapshot rows 4 | estimated after filter 4.0 | actual 4
+  Alternative estimates: nested 46.7; hash 26.1. Hash builds the smaller filtered side.
+ISOLATED DEMO | your own database is untouched
+
+1. T2 and T3 start at the same committed revision.
+Name                   | Marks                 
+-----------------------+-----------------------
+Anika Patel            | 76                    
+1 returned / 1 matched
+0.199 ms | Bloom Filter -> Hash Table
+EXECUTION PLAN
+  Project -> 1 matched rows; 1 returned
+  Bloom Filter -> Hash Table
+  Left: Bloom Filter -> Hash Table | snapshot rows 24 | estimated after filter 1.0 | actual 1
+  Actual candidates examined: 1 | key comparisons: 0 | hash probes: 0
+  Estimated candidate/join work: 5.6 units | estimated output 1.0 rows
+  MVCC materialization precedes access paths. Index preparation: 0.016 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+
+2. T3 stages Marks = 99 and sees its own write.
+1 row(s) updated. Staged in transaction; COMMIT to persist.
+0.116 ms | C transaction engine
+Name                   | Marks                 
+-----------------------+-----------------------
+Anika Patel            | 99                    
+1 returned / 1 matched
+0.077 ms | Bloom Filter -> Hash Table
+EXECUTION PLAN
+  Project -> 1 matched rows; 1 returned
+  Bloom Filter -> Hash Table
+  Left: Bloom Filter -> Hash Table | snapshot rows 24 | estimated after filter 1.0 | actual 1
+  Actual candidates examined: 1 | key comparisons: 0 | hash probes: 0
+  Estimated candidate/join work: 5.6 units | estimated output 1.0 rows
+  MVCC materialization precedes access paths. Index preparation: 0.010 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+
+3. Writer commits. Original reader retains its snapshot.
+Name                   | Marks                 
+-----------------------+-----------------------
+Anika Patel            | 76                    
+1 returned / 1 matched
+0.163 ms | Bloom Filter -> Hash Table
+EXECUTION PLAN
+  Project -> 1 matched rows; 1 returned
+  Bloom Filter -> Hash Table
+  Left: Bloom Filter -> Hash Table | snapshot rows 24 | estimated after filter 1.0 | actual 1
+  Actual candidates examined: 1 | key comparisons: 0 | hash probes: 0
+  Estimated candidate/join work: 5.6 units | estimated output 1.0 rows
+  MVCC materialization precedes access paths. Index preparation: 0.015 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+
+4. A new read sees 99.
+Name                   | Marks                 
+-----------------------+-----------------------
+Anika Patel            | 99                    
+1 returned / 1 matched
+0.047 ms | Bloom Filter -> Hash Table
+EXECUTION PLAN
+  Project -> 1 matched rows; 1 returned
+  Bloom Filter -> Hash Table
+  Left: Bloom Filter -> Hash Table | snapshot rows 24 | estimated after filter 1.0 | actual 1
+  Actual candidates examined: 1 | key comparisons: 0 | hash probes: 0
+  Estimated candidate/join work: 5.6 units | estimated output 1.0 rows
+  MVCC materialization precedes access paths. Index preparation: 0.010 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+
+5. Old reader tries a conflicting write. Commit must fail.
+1 row(s) updated. Staged in transaction; COMMIT to persist.
+0.114 ms | C transaction engine
+EXPECTED CONFLICT: Write conflict on row 7. Roll back transaction 2.
+MVCC VERSIONS | visible at snapshot S iff born <= S and (dead = 0 or dead > S)
+
+Departments
+row ID  | born    | dead    | primary key | first text value
+1       | 3       | 0       | 1           | Computer Science
+2       | 3       | 0       | 2           | Mathematics
+3       | 3       | 0       | 3           | Physics
+4       | 3       | 0       | 4           | Electronics
+
+Students
+row ID  | born    | dead    | primary key | first text value
+5       | 3       | 0       | 101         | Ananya Sharma
+6       | 3       | 0       | 102         | Arjun Mehta
+7       | 3       | 4       | 103         | Anika Patel
+8       | 3       | 0       | 104         | Rohan Gupta
+9       | 3       | 0       | 105         | Priya Nair
+10      | 3       | 0       | 106         | Aditya Rao
+11      | 3       | 0       | 107         | Sneha Iyer
+12      | 3       | 0       | 108         | Vikram Singh
+13      | 3       | 0       | 109         | Aditi Joshi
+14      | 3       | 0       | 110         | Karan Desai
+15      | 3       | 0       | 111         | Ishita Das
+16      | 3       | 0       | 112         | Rahul Kumar
+17      | 3       | 0       | 113         | Ansh Verma
+18      | 3       | 0       | 114         | Meera Shah
+19      | 3       | 0       | 115         | Neha Reddy
+20      | 3       | 0       | 116         | Dev Malhotra
+21      | 3       | 0       | 117         | Anjali Bose
+22      | 3       | 0       | 118         | Riya Kapoor
+23      | 3       | 0       | 119         | Kabir Sethi
+24      | 3       | 0       | 120         | Sana Khan
+25      | 3       | 0       | 121         | Aarav Jain
+26      | 3       | 0       | 122         | Diya Menon
+27      | 3       | 0       | 123         | Nikhil Bhat
+28      | 3       | 0       | 124         | Tara Roy
+7       | 4       | 0       | 103         | Anika Patel
+ISOLATED DEMO | your own database is untouched
+
+1. Checkpoint the original database.
+2. Commit an update only to the durable WAL.
+1 row(s) updated. Committed durably to WAL.
+1.383 ms | C transaction engine
+3. Close without a new checkpoint and reopen from pages + WAL.
+DBX 2.0 | C17 DATABASE ENGINE
+
+Directory: C:\Users\Lenovo\AppData\Local\Temp\dbx96E.tmp
+Tables: 2 | live rows: 28 | versions: 29
+Committed revision: 4 | active transactions: 0 | query calls: 0
+Durability: redo WAL + commit markers + fsync; checkpoint revision 3
+Recovery: 1 committed WAL images replayed on this open
+WAL bytes: 3219 | page size 4096 | buffer frames 8
+Page buffer: hits 0 / misses 1 / evictions 0 / reads 1 / writes 0
+Result LRU: hits 0 / misses 0 / evictions 0 (24 slots)
+
+Snapshot isolation: repeatable reads, read-your-writes, first-committer-wins.
+Write skew remains possible; this is not serializable isolation.
+A file lock admits one engine process per data directory.
+Query timings and counters are measured; costs are heuristic work units.
+
+ACTIVE TRANSACTIONS
+
+RESULT CACHE (most recent use ticks)
+ID                     | Marks                 
+-----------------------+-----------------------
+103                    | 98                    
+1 returned / 1 matched
+0.164 ms | Bloom Filter -> Hash Table
+EXECUTION PLAN
+  Project -> 1 matched rows; 1 returned
+  Bloom Filter -> Hash Table
+  Left: Bloom Filter -> Hash Table | snapshot rows 24 | estimated after filter 1.0 | actual 1
+  Actual candidates examined: 1 | key comparisons: 0 | hash probes: 0
+  Estimated candidate/join work: 5.6 units | estimated output 1.0 rows
+  MVCC materialization precedes access paths. Index preparation: 0.018 ms
+  Estimates use PK uniqueness / numeric min-max / heuristic selectivity; JOIN cardinality assumes broad overlap.
+  Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
+
+This demo reopens after a WAL-only commit. Automated C tests additionally kill child processes before and after the commit marker.
+ISOLATED DEMO | your own database is untouched
+
+PAGE STORE | fixed 4096-byte pages, 16-byte headers, CRC32
+1 pages | checkpoint revision 3 | WAL 0 bytes
+Page 0 | used 3062 / 4080 | CRC32 a4636c3c
+Actual buffer I/O: hits=0 misses=1 reads=1 evictions=0 writes=1
+  frame 0 -> page 0 | LRU tick 1
+Pages store a portable MVCC image stream. Index nodes are currently rebuilt in memory, not stored as B+ disk pages.
+
+Two repeated reads of page 0 are genuine buffer hits.
+PAGE STORE | fixed 4096-byte pages, 16-byte headers, CRC32
+1 pages | checkpoint revision 3 | WAL 0 bytes
+Page 0 | used 3062 / 4080 | CRC32 a4636c3c
+Actual buffer I/O: hits=3 misses=1 reads=1 evictions=0 writes=1
+  frame 0 -> page 0 | LRU tick 4
+Pages store a portable MVCC image stream. Index nodes are currently rebuilt in memory, not stored as B+ disk pages.
+C17 BENCHMARK | 10000 synthetic records | index build 18.718 ms
+Each sample: 100 operations. 5 warmups, 7 samples, median and max (not a population p95).
+Both paths collect row references; data preparation is excluded.
+Exact        Linear       median 0.095260 ms/op | max sample 0.100083 ms/op
+Exact        Hash         median 0.000336 ms/op | max sample 0.000998 ms/op
+Range        Linear       median 0.085470 ms/op | max sample 0.119756 ms/op
+Range        B+ tree      median 0.000854 ms/op | max sample 0.002445 ms/op
+Prefix       Linear       median 0.108705 ms/op | max sample 0.134223 ms/op
+Prefix       Trie         median 0.010409 ms/op | max sample 0.015745 ms/op
+Heap top-5 collected 5 rows | checksum 848820

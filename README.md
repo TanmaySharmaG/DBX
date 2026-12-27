@@ -1,4 +1,8 @@
-# Share the browser version
+# DBX 2.0 — C-only submission
+
+The new [C-only application](c-only/README.md) implements the native Windows interface, SQL engine, cost-based JOIN planning, transactions, MVCC, redo WAL/recovery, fixed-page storage, buffer management, indexes, benchmarks, tests and build driver entirely in C17. Open **`c-only/build/dbx-gui.exe`**. A portable CLI is also provided. This is the current C-only deliverable; the browser/server version documented below is preserved as the earlier project.
+
+# Earlier browser version
 
 For a website link you can send on WhatsApp, deploy the browser version to Vercel. It runs the real C++ engine as WebAssembly and saves each visitor's data separately in their browser. See [VERCEL.md](VERCEL.md). The native/server setup below remains available.
 

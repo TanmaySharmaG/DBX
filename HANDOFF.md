@@ -1,5 +1,13 @@
 # DBX handoff
 
+## Latest scope: C-only native replacement
+
+The user requested all four proposed extensions and insisted that every implementation part be C. `c-only/` is a standalone C17 replacement: engine, indexes, parser, JOIN/optimizer, MVCC transactions, page store, redo WAL, native Win32 interface, portable CLI, tests and the build driver are C. No application source/runtime dependency on C++, React, Node or JavaScript. The existing Vercel website and original local database remain the earlier version, not the C-only submission. See `c-only/README.md` for build/run commands, teacher demonstration and precise limitations.
+
+The new native app is `c-only/build/dbx-gui.exe`; CLI `c-only/build/dbx.exe`. Its data directory is `c-only/data/`. The Windows GUI has been exercised with the sample JOIN (11 rows) and MVCC conflict demo. The engine test suite passes 791 assertions in both the release build and an AddressSanitizer/UndefinedBehaviorSanitizer build. C tests terminate real child processes before/after WAL commit markers and verify recovery. The final validation/package details are recorded in `reports/c-only-validation.txt` when generated.
+
+Important boundaries: snapshot isolation admits write skew; one engine process per directory; indexes are built in memory from MVCC views; fixed pages store serialized version images, not persisted B+ nodes; WAL records are full redo images; the optimizer estimates candidate/JOIN work with a lightweight heuristic and reports excluded preparation costs. These are implemented educational features, not production-database claims. Plain EXPLAIN is rejected; EXPLAIN ANALYZE measures SELECT execution.
+
 ## Latest update: Vercel browser version
 
 The user chose option 1: a public Vercel website they can send on WhatsApp, with each visitor’s data saved separately in their browser. The real C++ engine is compiled to WebAssembly (official Emscripten 7.0.3) and runs in a worker. IndexedDB commits rows, history and results together; Web Locks prevent conflicting tabs. New visitors get sample Students data. No existing local records are uploaded. Browser benchmarks run in a second, cancellable worker for 1K/10K/50K records; snapshots are limited to 10 MB. See VERCEL.md.
