@@ -15,11 +15,11 @@ export class EngineClient {
         const response = JSON.parse(line);
         const pending = this.pending.get(response.id);
         if (pending) { clearTimeout(pending.timer); this.pending.delete(response.id); pending.resolve(response); }
-      } catch { this.fail(new Error('Malformed response from C++ engine.')); }
+      } catch { this.fail(new Error('Malformed response from C engine.')); }
     });
     this.child.stderr.on('data', data => { this.stderr = (this.stderr + data.toString()).slice(-4000); });
     this.child.on('error', error => this.fail(error));
-    this.child.on('exit', code => this.fail(new Error(this.stderr || `C++ engine exited (${code}). Restart DBX to reconnect.`)));
+    this.child.on('exit', code => this.fail(new Error(this.stderr || `C engine exited (${code}). Restart DBX to reconnect.`)));
   }
   fail(error) {
     this.alive = false;
@@ -27,7 +27,7 @@ export class EngineClient {
     this.pending.clear();
   }
   request(payload, timeout = 30000) {
-    if (!this.alive) return Promise.reject(new Error(this.stderr || 'C++ engine is offline. Restart the server.'));
+    if (!this.alive) return Promise.reject(new Error(this.stderr || 'C engine is offline. Restart the server.'));
     if (this.pending.size > 50) return Promise.reject(new Error('Engine is busy. Try again in a moment.'));
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {

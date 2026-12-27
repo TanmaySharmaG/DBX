@@ -19,6 +19,8 @@ async function load(file, fallback) { try { return JSON.parse(await readFile(fil
 let history = await load(historyFile, []);
 let benchmarks = await load(benchmarkFile, []);
 if (!Array.isArray(history) || !Array.isArray(benchmarks)) throw new Error('Invalid DBX history or benchmark file. Restore the file before starting.');
+// Prior-engine timings cannot be presented as measurements of the C engine.
+benchmarks = benchmarks.filter(result => result.benchmarkVersion === 3);
 let saveQueue = Promise.resolve();
 function atomicSave(file, value) {
   const content = JSON.stringify(value, null, 2);
@@ -39,8 +41,8 @@ async function body(req) {
 }
 function bad(message) { throw Object.assign(new Error(message), { status: 400 }); }
 async function query(sql, strategy = 'auto') {
-  if (typeof sql !== 'string' || !sql.trim() || sql.length > 65536) bad('Enter one SQL statement, up to 64 KiB.');
-  if (!['auto', 'linear', 'skip'].includes(strategy)) bad('Unknown execution strategy.');
+  if (typeof sql !== 'string' || !sql.trim() || Buffer.byteLength(sql, 'utf8') > 8191) bad('Enter one SQL statement, up to 8191 bytes.');
+  if (!['auto', 'linear', 'skip', 'nested', 'hash'].includes(strategy)) bad('Unknown execution strategy.');
   const start = performance.now();
   const result = await engine.request({ action: 'query', sql, strategy });
   result.roundTripMs = performance.now() - start;
@@ -85,6 +87,8 @@ const server = http.createServer(async (req, res) => {
         const stats = await engine.request({ action: 'stats' });
         return json(res, 200, { ...stats, deployment: deploymentInfo(deployment, req.headers.host), historyCount: history.length, historyAverageMs: history.length ? history.reduce((sum, h) => sum + h.executionMs, 0) / history.length : 0, historySuccess: history.filter(h => h.ok).length, history: history.slice(0, 60), growth, uptimeSeconds: process.uptime() });
       }
+      if (req.method === 'GET' && url.pathname === '/api/lab/transactions') return json(res,200,await engine.request({action:'transactions'}));
+      if (req.method === 'GET' && url.pathname === '/api/lab/storage') return json(res,200,await engine.request({action:'storage'}));
       if (req.method === 'GET' && url.pathname === '/api/tables') return json(res, 200, await engine.request({ action: 'tables' }));
       if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { history });
       if (req.method === 'GET' && url.pathname === '/api/benchmarks') return json(res, 200, { results: benchmarks, job });
@@ -97,6 +101,8 @@ const server = http.createServer(async (req, res) => {
           return json(res, 200, await engine.request({ ...input, action: 'browse' }));
         }
         if (url.pathname === '/api/inspect') return json(res, 200, await engine.request({ ...input, action: 'inspect' }));
+        const labActions = { '/api/lab/transaction':'transaction', '/api/lab/storage-action':'storage_action', '/api/lab/departments':'seed_departments', '/api/lab/demo':'demo' };
+        if (labActions[url.pathname]) return json(res,200,await engine.request({...input,action:labActions[url.pathname]}));
         if (url.pathname === '/api/seed') {
           if (!seedPromise) seedPromise = (async () => {
             const result = await engine.request({ action: 'seed' });
@@ -107,8 +113,8 @@ const server = http.createServer(async (req, res) => {
         }
         if (url.pathname === '/api/benchmarks/run') {
           if (job.status === 'running' || benchmarkClient) return json(res, 409, { error: 'A benchmark is already running.' });
-          const sizes = input.sizes || [1000, 10000, 50000, 100000, 500000];
-          if (!Array.isArray(sizes) || !sizes.length || sizes.length > 5 || sizes.some(n => ![1000,10000,50000,100000,500000].includes(n))) bad('Select supported dataset sizes.');
+          const sizes = input.sizes || [1000, 10000, 20000];
+          if (!Array.isArray(sizes) || !sizes.length || sizes.length > 5 || sizes.some(n => ![1000,10000,20000].includes(n))) bad('Select supported dataset sizes.');
           job = { status: 'running', completed: 0, total: sizes.length, current: sizes[0], error: null };
           void runBenchmarks([...new Set(sizes)]); return json(res, 202, { job });
         }

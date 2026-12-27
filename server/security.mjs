@@ -56,5 +56,5 @@ export function authorize(req, res, config) {
 }
 
 export function deploymentInfo(config, requestHost = `127.0.0.1:${config.port}`) {
-  return { mode: config.hosted ? 'hosted' : 'local', publicUrl: config.publicUrl || `http://${requestHost}`, passwordProtected: !!config.authDigest, storagePath: config.hosted ? '/data/dbx.json' : './data/dbx.json' };
+  return { mode: config.hosted ? 'hosted' : 'local', publicUrl: config.publicUrl || `http://${requestHost}`, passwordProtected: !!config.authDigest, storagePath: config.hosted ? '/data/dbx.pages + dbx.wal' : './data/dbx.pages + dbx.wal' };
 }

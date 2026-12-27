@@ -3,6 +3,9 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef DBX_WEB
+#include "../engine/json.h"
+#endif
 
 #define ORDER 8
 #define LEVELS 8
@@ -502,3 +505,175 @@ int dbx_top_k(const DbxVersion *r, size_t count, int col, size_t k,
   free(heap);
   return 1;
 }
+#ifdef DBX_WEB
+static Json *tree_json(BNode *n, int *budget) {
+  Json *out = j_obj(), *keys = j_arr(), *children = j_arr(), *counts = j_arr();
+  j_set(out, "leaf", j_bool(n->leaf));
+  j_set(out, "keys", keys);
+  j_set(out, "children", children);
+  j_set(out, "counts", counts);
+  if ((*budget)-- <= 0) {
+    j_set(out, "truncated", j_bool(1));
+    return out;
+  }
+  for (int i = 0; i < n->n; i++) {
+    j_add(keys, j_num(n->keys[i]));
+    j_add(counts, j_num(1));
+  }
+  if (!n->leaf)
+    for (int i = 0; i <= n->n; i++) {
+      if (*budget <= 0) {
+        j_set(out, "truncated", j_bool(1));
+        break;
+      }
+      j_add(children, tree_json(n->child[i], budget));
+    }
+  return out;
+}
+static Json *trie_json(TrieNode *n, const char *label, int depth, int *budget) {
+  Json *out = j_obj(), *children = j_arr();
+  j_set(out, "label", j_str(label));
+  j_set(out, "terminal", j_num((double)n->rows.count));
+  j_set(out, "children", children);
+  if (depth >= 10 || (*budget)-- <= 0) {
+    j_set(out, "truncated", j_bool(n->edges != NULL));
+    return out;
+  }
+  int shown = 0;
+  for (TrieEdge *edge = n->edges; edge; edge = edge->next) {
+    if (shown++ == 8 || *budget <= 0) {
+      j_set(out, "truncated", j_bool(1));
+      break;
+    }
+    char s[16];
+    if (edge->ch >= 32 && edge->ch < 127) {
+      s[0] = (char)edge->ch;
+      s[1] = 0;
+    } else
+      snprintf(s, sizeof s, "0x%02x", edge->ch);
+    j_add(children, trie_json(edge->node, s, depth + 1, budget));
+  }
+  return out;
+}
+Json *dbx_index_json(DbxIndex *x, const char *kind, const char *input, int k) {
+  if (!strcmp(kind, "bplus") && x->root) {
+    int budget = 100;
+    return tree_json(x->root, &budget);
+  }
+  if (!strcmp(kind, "trie") && x->trie) {
+    int budget = 100;
+    return trie_json(x->trie, "root", 0, &budget);
+  }
+  Json *out = j_obj();
+  if (!strcmp(kind, "hash")) {
+    Json *buckets = j_arr();
+    j_set(out, "buckets", buckets);
+    j_set(out, "bucketCount", j_num((double)x->buckets));
+    j_set(out, "size", j_num((double)x->count));
+    j_set(out, "loadFactor", j_num((double)x->count / x->buckets));
+    int shown = 0;
+    for (size_t b = 0; b < x->buckets && shown < 16; b++) {
+      if (x->heads[b] < 0)
+        continue;
+      shown++;
+      Json *bucket = j_obj(), *entries = j_arr();
+      size_t total = 0;
+      j_set(bucket, "bucket", j_num((double)b));
+      j_set(bucket, "entries", entries);
+      for (int i = x->heads[b]; i >= 0; i = x->links[i]) {
+        total++;
+        if (total <= 6) {
+          Json *entry = j_obj();
+          DbxValue v = x->rows[i].values[x->col];
+          j_set(entry, "key",
+                v.type == DBX_STRING ? j_str(v.text)
+                : v.type == DBX_NULL ? j_null()
+                                     : j_num(v.number));
+          j_set(entry, "row", j_num(i));
+          j_add(entries, entry);
+        }
+      }
+      j_set(bucket, "total", j_num((double)total));
+      j_add(buckets, bucket);
+    }
+    return out;
+  }
+  if (!strcmp(kind, "skip")) {
+    Json *levels = j_arr();
+    j_set(out, "levels", levels);
+    j_set(out, "nodes", j_num((double)x->count));
+    for (int level = (int)x->stats.skip_levels - 1; level >= 0; level--) {
+      Json *item = j_obj(), *keys = j_arr();
+      j_set(item, "level", j_num(level));
+      j_set(item, "keys", keys);
+      SkipNode *n = x->head.next[level];
+      int shown = 0;
+      for (; n && shown < 30; n = n->next[level], shown++)
+        j_add(keys, j_num(n->key));
+      j_set(item, "truncated", j_bool(n != NULL));
+      j_add(levels, item);
+    }
+    return out;
+  }
+  if (!strcmp(kind, "bloom")) {
+    Json *bits = j_arr(), *positions = j_arr();
+    j_set(out, "bitCount", j_num(BLOOM_BITS));
+    j_set(out, "hashes", j_num(3));
+    j_set(out, "setBits", j_num((double)x->stats.bloom_bits_set));
+    j_set(out, "falsePositiveEstimate",
+          j_num(pow(1 - exp(-3.0 * x->count / BLOOM_BITS), 3)));
+    for (size_t i = 0; i < 256; i++)
+      j_add(bits, j_bool(x->bloom[i / 8] & (1u << (i % 8))));
+    j_set(out, "bits", bits);
+    j_set(out, "positions", positions);
+    if (input && *input) {
+      DbxValue value = x->type == DBX_STRING ? dbx_text(input)
+                                             : dbx_int(strtod(input, NULL));
+      uint32_t hash = dbx_hash_value(value);
+      int maybe = 1;
+      for (unsigned h = 0; h < 3; h++) {
+        size_t bit = bloom_bit(hash, h);
+        j_add(positions, j_num((double)bit));
+        if (!(x->bloom[bit / 8] & (1u << (bit % 8))))
+          maybe = 0;
+      }
+      j_set(out, "maybe", j_bool(maybe));
+    } else
+      j_set(out, "maybe", j_null());
+    return out;
+  }
+  if (!strcmp(kind, "heap") && x->root) {
+    DbxIds top = {0};
+    if (k < 1)
+      k = 5;
+    if (k > 15)
+      k = 15;
+    dbx_top_k(x->rows, x->count, x->col, (size_t)k, &top);
+    Json *nodes = j_arr(), *values = j_arr();
+    for (size_t i = 0; i < top.count; i++) {
+      size_t row = top.items[i];
+      Json *v = j_obj(), *record = j_arr();
+      j_set(v, "key", j_num(x->rows[row].values[x->col].number));
+      j_set(v, "row",
+            j_num((double)row)); /* Records are attached by the bridge, which
+                                    knows column count. */
+      j_set(v, "record", record);
+      j_add(values, v);
+    } /* Sorted ascending order is also a valid min heap. */
+    for (size_t i = top.count; i > 0; i--) {
+      Json *v = j_obj();
+      j_set(v, "key", j_num(x->rows[top.items[i - 1]].values[x->col].number));
+      j_set(v, "row", j_num((double)top.items[i - 1]));
+      j_add(nodes, v);
+    }
+    j_set(out, "nodes", nodes);
+    j_set(out, "top", values);
+    j_set(out, "recordsScanned", j_num((double)x->count));
+    dbx_ids_free(&top);
+    return out;
+  }
+  j_set(out, "ok", j_bool(0));
+  j_set(out, "error", j_str("Choose a compatible column for this structure."));
+  return out;
+}
+#endif

@@ -59,7 +59,7 @@ test('localhost HTTP API: CRUD, security boundaries, durable history, benchmarks
       assert.equal((await request('overview')).data.records, 24); assert.equal((await request('history')).data.history.length, history.length); assert.equal((await request('benchmarks')).data.results[0].records, 1000);
     });
     await t.test('cancelling a benchmark leaves the live engine responsive', async () => {
-      assert.equal((await request('benchmarks/run', { sizes: [500000] })).status, 202);
+      assert.equal((await request('benchmarks/run', { sizes: [20000] })).status, 202);
       assert.equal((await request('benchmarks/cancel', {})).data.job.status, 'cancelled');
       assert.equal((await request('query', { sql: 'SELECT COUNT(*) FROM Students;' })).data.rows[0][0], 24);
       assert.equal((await request('health')).data.ok, true);

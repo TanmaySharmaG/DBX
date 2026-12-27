@@ -1,11 +1,18 @@
 {
-  "compiler": "Emscripten 7.0.3",
-  "sourceSha256": "1a9584f8922a10b3acde8795b85da5fdf293a967ea939f976e924a5f6525adbe",
+  "compiler": "Emscripten 7.0.3 / C17",
+  "language": "C",
+  "sourceSha256": "464b81c63b49c47a9a0d896006aeb76be8bca9e159e936131652e999954fb572",
   "sources": [
-    "engine/browser.cpp",
-    "engine/main.cpp",
-    "engine/structures.hpp",
-    "engine/vendor/json.hpp",
+    "c-only/core.c",
+    "c-only/storage.c",
+    "c-only/indexes.c",
+    "c-only/sql.c",
+    "c-only/inspect.c",
+    "c-only/demo.c",
+    "engine/json.c",
+    "engine/bridge.c",
+    "c-only/dbx.h",
+    "engine/json.h",
     "scripts/build-browser-engine.mjs"
   ]
 }

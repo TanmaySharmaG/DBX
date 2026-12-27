@@ -640,7 +640,7 @@ static int run_select(DbxEngine *e, int tx, Select *s, const char *strategy,
   int hash =
       s->sides == 2 && (strcmp(strategy, "nested") &&
                         (!strcmp(strategy, "hash") || hash_cost < nested_cost));
-  snprintf(r->algorithm, sizeof r->algorithm, "%s",
+  snprintf(r->algorithm, sizeof r->algorithm, "%.63s",
            s->sides == 1 ? paths[0]
            : hash        ? "Hash JOIN"
                          : "Nested-loop JOIN");

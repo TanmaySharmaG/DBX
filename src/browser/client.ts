@@ -4,7 +4,7 @@ const pending = new Map<number, { resolve: (value: any) => void; reject: (error:
 export function browserApi<T>(path: string, input?: unknown, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) return Promise.reject(new DOMException('Request cancelled.', 'AbortError'));
   if (!worker) {
-    worker = new Worker(new URL('./runtime.worker.ts', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL('./c-runtime.worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }) => {
       const request = pending.get(data.id); if (!request) return;
       pending.delete(data.id);

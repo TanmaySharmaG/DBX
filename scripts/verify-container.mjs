@@ -46,10 +46,10 @@ try {
   const script = html.text.match(/src="([^"]+\.js)"/)[1]; assert.equal((await request(script)).status, 200);
   assert.equal((await request('/api/seed', { input: {}, headers: { Origin: `https://${publicHost}` } })).data.ok, true);
   const result = await request('/api/query', { input: { sql: 'SELECT * FROM Students WHERE ID = 103;' }, headers: { Origin: `https://${publicHost}` } }); assert.equal(result.data.rows[0][1], 'Anika Patel');
-  const overview = await request('/api/overview'); assert.equal(overview.data.records, 24); assert.equal(overview.data.deployment.mode, 'hosted'); assert.ok(overview.data.memoryBytes > 0);
+  const overview = await request('/api/overview'); assert.equal(overview.data.records, 24); assert.equal(overview.data.deployment.mode, 'hosted'); assert.equal(overview.data.engine, 'DBX C17'); assert.equal(overview.data.memoryBytes, null);
   const uid = docker(['exec', name, 'node', '-p', "require('node:fs').readFileSync('/proc/1/status','utf8').match(/^Uid:\\s+(\\d+)/m)[1]"]); assert.equal(uid, '1000');
   const mapped = await request('/api/browse', { input: { table: 'Students', page: 1 }, headers: { Host: `127.0.0.1:${port}`, Origin: `http://127.0.0.1:${port}` } }); assert.equal(mapped.data.total, 24);
-  console.log('Linux C++ query, protected HTML/assets/API, mapped local origin, dynamic PORT and non-root runtime passed.');
+  console.log('Linux C query, protected HTML/assets/API, mapped local origin, dynamic PORT and non-root runtime passed.');
   docker(['rm', '-f', name]);
   await start();
   assert.equal((await request('/api/overview')).data.records, 24);

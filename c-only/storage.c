@@ -258,7 +258,9 @@ static void filename(DbxEngine *e, char *out, const char *name) {
 static int sync_file(FILE *f) {
   if (fflush(f))
     return 0;
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+  return 1; /* Browser host commits these bytes atomically to IndexedDB. */
+#elif defined(_WIN32)
   return _commit(_fileno(f)) == 0;
 #else
   return fsync(fileno(f)) == 0;
@@ -272,6 +274,9 @@ static int truncate_file(FILE *f, long length) {
 #endif
 }
 static int lock_directory(DbxEngine *e) {
+#ifdef __EMSCRIPTEN__
+  (void)e; return 1; /* Web Locks enforce one worker per browser database. */
+#else
   char name[640];
   filename(e, name, "dbx.lock");
 #ifdef _WIN32
@@ -295,11 +300,14 @@ static int lock_directory(DbxEngine *e) {
   e->lock_handle = (void *)(intptr_t)(fd + 1);
 #endif
   return 1;
+#endif
 }
 void dbx_storage_close(DbxEngine *e) {
   if (!e->lock_handle)
     return;
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+  e->lock_handle = NULL;
+#elif defined(_WIN32)
   CloseHandle((HANDLE)e->lock_handle);
 #else
   int fd = (int)(intptr_t)e->lock_handle - 1;
@@ -610,6 +618,7 @@ int dbx_storage_checkpoint(DbxEngine *e) {
              "Cannot install checkpoint; WAL retained.");
     return 0;
   }
+#ifndef __EMSCRIPTEN__
   int dir = open(e->directory, O_RDONLY);
   if (dir < 0 || fsync(dir)) {
     if (dir >= 0)
@@ -618,6 +627,7 @@ int dbx_storage_checkpoint(DbxEngine *e) {
     return 0;
   }
   close(dir);
+#endif
 #endif
   for (int i = 0; i < DBX_BUFFER_SLOTS; i++)
     e->buffer.frames[i].valid = 0;

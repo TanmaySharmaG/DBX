@@ -1,6 +1,6 @@
 # Deploy DBX on Railway
 
-The project is prepared to host the complete React website, Node API and real C++ engine in **one Railway service**. Localhost still works with `npm.cmd start`, without a password by default.
+The project is prepared to host the complete React website, Node API and real C17 engine in **one Railway service**. Localhost still works with `npm.cmd start`, without a password by default.
 
 ## 1. Upload the updated files to GitHub
 
@@ -13,7 +13,7 @@ Include `Dockerfile`, `.dockerignore`, `.env.example`, `server/security.mjs`, th
 1. Sign in at https://railway.com/ using GitHub.
 2. Select **New Project → Deploy from GitHub repo**, then choose your DBX repository.
 3. Choose **Add Variables** before the initial deploy, if offered. If deployment starts immediately, add the variables below and redeploy afterward.
-4. Railway automatically detects the root `Dockerfile`; do not configure a separate frontend or a custom build/start command. The Dockerfile builds React, compiles C++ for Linux and starts Node.
+4. Railway automatically detects the root `Dockerfile`; do not configure a separate frontend or a custom build/start command. The Dockerfile builds React, compiles C17 for Linux and starts Node.
 
 Official guide: https://docs.railway.com/quick-start
 
@@ -81,7 +81,7 @@ Anyone you share the password with can edit the same database. This is a passwor
 
 With Docker running:
 
-To run the automated, isolated container check (build, real Linux C++ queries, authentication, dynamic port, non-root execution and data surviving container replacement):
+To run the automated, isolated container check (build, real Linux C17 queries, authentication, dynamic port, non-root execution and data surviving container replacement):
 
 ```powershell
 npm.cmd run test:container

@@ -1,8 +1,8 @@
 # DBX 2.0 — Database Engine and Native Workbench in C
 
-This is the **C-only project for submission**. Every application implementation file, the Windows interface, the CLI, the test suite and the build driver is C17 (`.c` / `.h`). It does not use C++, React, JavaScript, Python, Node, SQLite, or an embedded browser. Windows system libraries supply the native controls and drawing APIs. The portable engine/CLI use the C standard library and small OS-specific file-lock/sync routines.
+This folder supplies the **C17 engine used by the web dashboard**, plus an optional standalone C interface. The standalone Windows interface, CLI, test suite and build driver use C17 (`.c` / `.h`). Windows libraries supply native controls and drawing APIs. The portable engine/CLI use the C standard library and small OS-specific file-lock/sync routines.
 
-The earlier Vercel website is a separate historical version in the parent repository. It is not the C-only deliverable. Its local data and engine files have not been overwritten or silently converted.
+The main deliverable in the parent repository preserves the original React website and compiles these C engine sources to WebAssembly. Its JSON adapter is also C. See [the main README](../README.md).
 
 ## Start on this Windows computer
 
@@ -20,7 +20,7 @@ The native app provides:
 
 Your C database lives in **`data/` inside this folder**. The GUI locates it relative to its executable. The command-line version uses `data/` relative to the current working directory unless `--data` is supplied. Only one engine process may open a particular data directory at a time; close the GUI before opening the same database in the CLI.
 
-This is now a native application, so it does not deploy to Vercel and cannot be opened as a phone website. You can share the standalone project ZIP or Windows executable with your teacher/friend. A ZIP is supplied in the parent `reports/` folder when packaged.
+This optional native interface is a Windows application. The parent project exposes the same C algorithms through the React website at https://dbx-seven.vercel.app/, including on phones.
 
 ## Build using C only
 

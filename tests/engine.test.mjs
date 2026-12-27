@@ -6,7 +6,7 @@ import os from 'node:os';
 import { once } from 'node:events';
 import { EngineClient } from '../server/engine.mjs';
 const root = process.cwd();
-test('real C++ engine: SQL, all indexes, cache invalidation, atomic errors, and restart persistence', async t => {
+test('real C engine: SQL, all indexes, cache invalidation, atomic errors, and restart persistence', async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'dbx-test-'));
   let client = new EngineClient(root, dir);
   const send = payload => client.request(payload);
@@ -18,7 +18,7 @@ test('real C++ engine: SQL, all indexes, cache invalidation, atomic errors, and 
     await t.test('typed schema and inserts', async () => {
       await good('CREATE TABLE Scores (ID INT PRIMARY KEY, Name TEXT NOT NULL, Marks REAL, Note TEXT);');
       const rows = Array.from({ length: 500 }, (_, i) => { const id = (i * 127) % 500; return `(${id}, '${id % 4 === 0 ? 'An' : 'Student'}${id}', ${(id % 101) - 10.5}, ${id % 3 === 0 ? 'NULL' : "'note'"})`; });
-      await good(`INSERT INTO Scores VALUES ${rows.join(',')};`);
+      for(let i=0;i<rows.length;i+=100) await good(`INSERT INTO Scores VALUES ${rows.slice(i,i+100).join(',')};`);
       assert.equal((await good('SELECT COUNT(*) FROM Scores;')).rows[0][0], 500);
       await bad("INSERT INTO Scores VALUES (0, 'duplicate', 1, NULL);");
       await bad("INSERT INTO Scores VALUES (999, 42, 1, NULL);");
@@ -57,10 +57,10 @@ test('real C++ engine: SQL, all indexes, cache invalidation, atomic errors, and 
       await good('DELETE FROM Scores WHERE ID BETWEEN 0 AND 9;'); assert.equal((await good('SELECT COUNT(*) FROM Scores;')).rows[0][0], 491);
     });
     await t.test('persisted snapshot survives a fresh process and rebuilds indexes', async () => {
-      const snapshot = JSON.parse(await readFile(path.join(dir, 'dbx.json'), 'utf8')); assert.equal(snapshot.format, 1); assert.equal(snapshot.tables[0].rows.length, 491);
+      assert.equal((await send({ action:'storage_action', operation:'checkpoint' })).ok,true); const pages=await readFile(path.join(dir,'dbx.pages')); assert.equal(pages.length%4096,0); assert.ok(pages.length>0);
       await stop(); client = new EngineClient(root, dir);
       const r = await good('SELECT * FROM Scores WHERE ID = 103;'); assert.equal(r.rows[0][1], 'An updated'); assert.match(r.accessPath, /Hash/);
-      const stats = await send({ action: 'stats' }); assert.equal(stats.records, 491); assert.equal(stats.snapshotReads, 1); assert.equal(stats.pageReads, null);
+      const stats = await send({ action: 'stats' }); assert.equal(stats.records, 491); assert.equal(stats.snapshotReads, 1); assert.ok(stats.pageReads > 0);
     });
     await t.test('TEXT primary keys and case-insensitive identifiers', async () => {
       await good('CREATE TABLE Courses (Code TEXT PRIMARY KEY, Credits INT);'); await good("INSERT INTO courses VALUES ('CS101', 4);");

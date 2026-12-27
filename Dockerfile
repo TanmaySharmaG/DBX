@@ -9,10 +9,11 @@ COPY src ./src
 RUN npm run build:web
 
 FROM node:24-bookworm-slim AS engine-build
-RUN apt-get update && apt-get install -y --no-install-recommends g++ && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY engine ./engine
-RUN mkdir build && g++ -std=c++17 -O2 -Wall -Wextra engine/main.cpp -o build/dbx
+COPY c-only ./c-only
+RUN mkdir build && gcc -std=c17 -DDBX_WEB -O2 -Wall -Wextra c-only/core.c c-only/storage.c c-only/indexes.c c-only/sql.c c-only/inspect.c c-only/demo.c engine/json.c engine/bridge.c -lm -o build/dbx
 
 FROM node:24-bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends gosu && rm -rf /var/lib/apt/lists/*

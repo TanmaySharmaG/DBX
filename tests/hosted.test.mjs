@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
 
-test('hosted HTTP service: health, auth, proxy host/origin, TLS redirect and persisted C++ queries', async () => {
+test('hosted HTTP service: health, auth, proxy host/origin, TLS redirect and persisted C queries', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'dbx-hosted-'));
   const port = 32172, password = 'fixture-only-password-12345';
   const publicHost = 'dbx-test.up.railway.app';
