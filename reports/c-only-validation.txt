@@ -13,19 +13,19 @@ PLAN COMPARISON | identical returned row multisets: YES
 Use ORDER BY when comparing LIMIT/OFFSET across plans.
 
 NESTED PLAN
-s.Name                 | d.DepartmentName       | s.Marks               
+s.Name                 | d.DepartmentName       | s.Marks
 -----------------------+------------------------+-----------------------
-Rohan Gupta            | Electronics            | 83                    
-Priya Nair             | Computer Science       | 90                    
-Aditya Rao             | Mathematics            | 97                    
-Aditi Joshi            | Computer Science       | 81                    
-Karan Desai            | Mathematics            | 88                    
-Ishita Das             | Physics                | 95                    
-Neha Reddy             | Physics                | 86                    
-Dev Malhotra           | Electronics            | 93                    
-Sana Khan              | Electronics            | 84                    
-Aarav Jain             | Computer Science       | 91                    
-Diya Menon             | Mathematics            | 98                    
+Rohan Gupta            | Electronics            | 83
+Priya Nair             | Computer Science       | 90
+Aditya Rao             | Mathematics            | 97
+Aditi Joshi            | Computer Science       | 81
+Karan Desai            | Mathematics            | 88
+Ishita Das             | Physics                | 95
+Neha Reddy             | Physics                | 86
+Dev Malhotra           | Electronics            | 93
+Sana Khan              | Electronics            | 84
+Aarav Jain             | Computer Science       | 91
+Diya Menon             | Mathematics            | 98
 11 returned / 11 matched
 0.941 ms | Nested-loop JOIN
 EXECUTION PLAN
@@ -42,19 +42,19 @@ EXECUTION PLAN
   Alternative estimates: nested 46.7; hash 26.1. Hash builds the smaller filtered side.
 
 HASH PLAN
-s.Name                 | d.DepartmentName       | s.Marks               
+s.Name                 | d.DepartmentName       | s.Marks
 -----------------------+------------------------+-----------------------
-Rohan Gupta            | Electronics            | 83                    
-Priya Nair             | Computer Science       | 90                    
-Aditya Rao             | Mathematics            | 97                    
-Aditi Joshi            | Computer Science       | 81                    
-Karan Desai            | Mathematics            | 88                    
-Ishita Das             | Physics                | 95                    
-Neha Reddy             | Physics                | 86                    
-Dev Malhotra           | Electronics            | 93                    
-Sana Khan              | Electronics            | 84                    
-Aarav Jain             | Computer Science       | 91                    
-Diya Menon             | Mathematics            | 98                    
+Rohan Gupta            | Electronics            | 83
+Priya Nair             | Computer Science       | 90
+Aditya Rao             | Mathematics            | 97
+Aditi Joshi            | Computer Science       | 81
+Karan Desai            | Mathematics            | 88
+Ishita Das             | Physics                | 95
+Neha Reddy             | Physics                | 86
+Dev Malhotra           | Electronics            | 93
+Sana Khan              | Electronics            | 84
+Aarav Jain             | Computer Science       | 91
+Diya Menon             | Mathematics            | 98
 11 returned / 11 matched
 0.183 ms | Hash JOIN
 EXECUTION PLAN
@@ -72,9 +72,9 @@ EXECUTION PLAN
 ISOLATED DEMO | your own database is untouched
 
 1. T2 and T3 start at the same committed revision.
-Name                   | Marks                 
+Name                   | Marks
 -----------------------+-----------------------
-Anika Patel            | 76                    
+Anika Patel            | 76
 1 returned / 1 matched
 0.199 ms | Bloom Filter -> Hash Table
 EXECUTION PLAN
@@ -90,9 +90,9 @@ EXECUTION PLAN
 2. T3 stages Marks = 99 and sees its own write.
 1 row(s) updated. Staged in transaction; COMMIT to persist.
 0.116 ms | C transaction engine
-Name                   | Marks                 
+Name                   | Marks
 -----------------------+-----------------------
-Anika Patel            | 99                    
+Anika Patel            | 99
 1 returned / 1 matched
 0.077 ms | Bloom Filter -> Hash Table
 EXECUTION PLAN
@@ -106,9 +106,9 @@ EXECUTION PLAN
   Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
 
 3. Writer commits. Original reader retains its snapshot.
-Name                   | Marks                 
+Name                   | Marks
 -----------------------+-----------------------
-Anika Patel            | 76                    
+Anika Patel            | 76
 1 returned / 1 matched
 0.163 ms | Bloom Filter -> Hash Table
 EXECUTION PLAN
@@ -122,9 +122,9 @@ EXECUTION PLAN
   Cost excludes common materialization, per-query filter index build, projection and sorting; not a calibrated latency prediction.
 
 4. A new read sees 99.
-Name                   | Marks                 
+Name                   | Marks
 -----------------------+-----------------------
-Anika Patel            | 99                    
+Anika Patel            | 99
 1 returned / 1 matched
 0.047 ms | Bloom Filter -> Hash Table
 EXECUTION PLAN
@@ -203,9 +203,9 @@ Query timings and counters are measured; costs are heuristic work units.
 ACTIVE TRANSACTIONS
 
 RESULT CACHE (most recent use ticks)
-ID                     | Marks                 
+ID                     | Marks
 -----------------------+-----------------------
-103                    | 98                    
+103                    | 98
 1 returned / 1 matched
 0.164 ms | Bloom Filter -> Hash Table
 EXECUTION PLAN
